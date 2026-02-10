@@ -1,466 +1,324 @@
 # 🤖 Domain-Specific AI Chatbot
 
-A production-ready, LLM-powered chatbot that answers questions **only** from a selected domain. Built with Python, Groq API (Llama 3.3 70B), and clean OOP architecture. Features both CLI and modern Streamlit web interface.
+A production-ready, LLM-powered chatbot that answers questions **only** from a selected domain. Built with Python, Groq API (Llama 3.3 70B), and clean OOP architecture. Features a **FastAPI backend**, **Google OAuth authentication**, **passwordless email OTP login**, and a modern web interface.
 
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
-[![Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://streamlit.io)
+![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)
+![License MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688.svg?logo=fastapi\&logoColor=white)
+![Google OAuth](https://img.shields.io/badge/Google%20OAuth-4285F4.svg?logo=google\&logoColor=white)
 
 ---
 
 ## 📋 Table of Contents
 
-- [Features](#features)
-- [How It Works](#how-it-works)
-- [Project Structure](#project-structure)
-- [Quick Start](#quick-start)
-- [Usage](#usage)
-- [Domain Configuration](#domain-configuration)
-- [API Reference](#api-reference)
-- [Testing](#testing)
-- [Future Improvements](#future-improvements)
+* Features
+* Authentication
+* How It Works
+* Project Structure
+* Quick Start
+* Usage
+* Domain Configuration
+* API Reference
+* Testing
+* Future Improvements
 
 ---
 
 ## ✨ Features
 
-| Feature | Description |
-|---------|-------------|
-| 🔒 **Domain Restriction** | Validates queries before answering - no hallucination outside domain |
-| 🧠 **Hybrid Validation** | Fast keyword matching + LLM semantic analysis |
-| 💬 **Conversation Memory** | Maintains context across conversation turns |
-| 🌐 **Dual Interface** | Modern Streamlit web UI + traditional CLI |
-| ⚡ **Fast Responses** | Powered by Groq's ultra-fast inference (10x faster) |
-| 🆓 **Free Tier** | 14,400 requests/day, 70K tokens/minute |
-| 📊 **Confidence Scoring** | Transparency in domain matching decisions |
-| 🔧 **Multi-Domain Support** | AI, Finance, Medical, Law - easily extensible |
-| 🎨 **Clean Architecture** | SOLID principles, modular design |
-| 📝 **Rich Logging** | Colored logs with configurable levels |
-| ✅ **Unit Tested** | Comprehensive test coverage |
+| Feature                | Description                                      |
+| ---------------------- | ------------------------------------------------ |
+| 🔐 Multi-Auth System   | Google OAuth + Email/Password + Passwordless OTP |
+| 📧 Gmail OTP           | Secure passwordless login for Google users       |
+| 🔒 Domain Restriction  | Rejects queries outside selected domain          |
+| 🧠 Hybrid Validation   | Keyword + LLM semantic analysis                  |
+| 💬 Conversation Memory | Maintains context across turns                   |
+| ⚡ Fast API             | FastAPI + Groq ultra-fast inference              |
+| 🆓 Free Tier           | 14,400 requests/day, 70K tokens/min              |
+| 📊 Confidence Scoring  | Transparency in domain decisions                 |
+| 🔧 Multi-Domain        | AI, Finance, Medical, Law                        |
+| 🎨 Clean Architecture  | SOLID + modular design                           |
+| 📝 Rich Logging        | Colored logs with levels                         |
+| ✅ Unit Tested          | Test coverage included                           |
+
+---
+
+## 🔐 Authentication
+
+This app supports **three login methods**:
+
+### 1. Google OAuth (Recommended)
+
+* One-click login
+* No password
+* Secure and fast
+
+### 2. Email / Password
+
+* Traditional registration
+* bcrypt hashing
+* JWT-based sessions
+
+### 3. Passwordless OTP (Google Users)
+
+* Login without password
+* 6-digit OTP via Gmail
+* 10-minute expiry
+* 3 attempt limit
+
+### Authentication Flow
+
+```
+Google OAuth        Email/Password        OTP Login
+     │                     │                   │
+     └───────────────┬─────┴───────────────┘
+                     │
+               JWT Access Token
+                 (7 days)
+                     │
+               Protected Chat API
+```
 
 ---
 
 ## 🧠 How It Works
 
 ### Domain Validation Pipeline
+
+```
 User Query
-↓
-[DomainGuard] ──→ Keyword Check (Fast)
-↓
-├─→ Clear Match ──→ ✅ Accept
-├─→ Clear Reject ──→ ❌ Reject
-└─→ Uncertain ──→ [LLM Validation]
-↓
-Hybrid Decision
-Copy
+   ↓
+DomainGuard
+   ↓
+Keyword Match
+   ├─ Accept
+   ├─ Reject
+   └─ Uncertain
+        ↓
+     LLM Validation
+        ↓
+   Final Decision
+```
 
 ### LLM Provider: Groq
 
-This project uses **Groq API** with **Llama 3.3 70B** model:
-- ⚡ **Lightning fast**: 10x faster than standard APIs
-- 🆓 **Generous free tier**: 14,400 requests/day
-- 🧠 **High quality**: State-of-the-art open source model
-- 🔒 **Privacy focused**: Your data isn't used for training
-
-### Rejection Flow
-User: "What's the weather today?"
-↓
-DomainGuard: No AI keywords found
-↓
-Response: "⚠️ I am a domain-specific assistant and can only
-answer questions related to Artificial Intelligence."
-Copy
+* ⚡ Extremely fast inference
+* 🆓 Generous free tier
+* 🧠 Llama 3.3 70B model
+* 🔒 Privacy-focused (no training on your data)
 
 ---
 
 ## 📂 Project Structure
+
+```
 domain_chatbot/
 │
-├── app.py                    # Entry point - CLI interface
-├── streamlit_app.py          # Streamlit web interface
-├── config/
-│   ├── init.py
-│   └── settings.py           # API keys, model config, domains
+├── main.py
+├── app.py
+├── streamlit_app.py
+│
+├── api/
+│   ├── routes/
+│   │   ├── auth.py
+│   │   ├── chat.py
+│   │   └── health.py
+│   ├── utils/
+│   │   ├── security.py
+│   │   ├── otp.py
+│   │   └── email.py
+│   ├── schemas/
+│   │   └── auth.py
+│   ├── database.py
+│   └── oauth.py
+│
+├── frontend/
+│   ├── index.html
+│   ├── auth.js
+│   └── chat.html
 │
 ├── core/
-│   ├── init.py
-│   ├── chatbot.py            # Main Chatbot class (orchestrator)
-│   ├── domain_guard.py       # Domain validation logic
-│   └── prompt_engine.py      # System & user prompts
+│   ├── chatbot.py
+│   ├── domain_guard.py
+│   └── prompt_engine.py
 │
 ├── llm/
-│   ├── init.py
-│   ├── gemini_client.py      # Gemini API wrapper (legacy)
-│   └── groq_client.py        # Groq API wrapper (active)
+│   └── groq_client.py
 │
-├── utils/
-│   ├── init.py
-│   ├── logger.py             # Logging utilities
-│   └── helpers.py            # Common helpers, conversation memory
+├── config/
+│   └── settings.py
 │
 ├── tests/
-│   ├── init.py
-│   └── test_domain_guard.py  # Unit tests
+│   └── test_domain_guard.py
 │
-├── .env                      # API keys (gitignored)
-├── .env.example              # Example environment file
-├── .gitignore                # Git ignore rules
-├── requirements.txt          # Python dependencies
-└── README.md                 # This file
-Copy
+├── .env.example
+├── requirements.txt
+└── README.md
+```
 
 ---
 
 ## 🚀 Quick Start
 
-### 1. Clone and Setup
+### 1. Clone & Setup
 
 ```bash
-# Clone the repository
-git clone https://github.com/yourusername/domain-chatbot.git
+git clone https://github.com/Krishnagodhwani/domain-chatbot.git
 cd domain-chatbot
 
-# Create virtual environment
 python -m venv venv
 
-# Activate (Windows)
+# Windows
 venv\Scripts\activate
 
-# Activate (macOS/Linux)
+# macOS / Linux
 source venv/bin/activate
 
-# Install dependencies
 pip install -r requirements.txt
-2. Configure API Key
-bash
-Copy
-# Copy example environment file
+```
+
+### 2. Environment Variables
+
+```bash
 cp .env.example .env
+```
 
-# Edit .env and add your Groq API key
-# Get your free API key from: https://console.groq.com/keys
-Your .env file should look like:
-env
-Copy
-# Groq API (Recommended - Free tier: 14,400 requests/day)
-GROQ_API_KEY=gsk_your_actual_groq_key_here
-GROQ_MODEL=llama-3.3-70b-versatile
-GROQ_TEMPERATURE=0.7
-GROQ_MAX_TOKENS=2048
+```env
+GROQ_API_KEY=gsk_your_key
 
-# Optional: Gemini (legacy support)
-# GEMINI_API_KEY=your_gemini_key_here
-# GEMINI_MODEL=gemini-2.0-flash
+GOOGLE_CLIENT_ID=your_client_id
+GOOGLE_CLIENT_SECRET=your_client_secret
+SECRET_KEY=your_secret_key
 
-# General settings
-MAX_CONVERSATION_HISTORY=5
-LOG_LEVEL=INFO
-3. Verify Setup
-bash
-Copy
-# Check API connectivity
-python app.py --check
-Expected output:
-Copy
-🔍 Checking Groq API connectivity...
+SMTP_SERVER=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your-email@gmail.com
+SMTP_PASS=your_app_password
+FROM_EMAIL=your-email@gmail.com
+FROM_NAME=Domain Chatbot
 
-✅ Groq API is accessible!
-   Model: llama-3.3-70b-versatile
-   Domain: Artificial Intelligence
-4. Run the Chatbot
-Web Interface (Recommended):
-bash
-Copy
-streamlit run streamlit_app.py
-CLI Interface:
-bash
-Copy
-# Interactive mode (default: AI domain)
-python app.py
+DATABASE_URL=sqlite:///./chatbot.db
+```
 
-# Or with a specific domain
-python app.py --domain finance
-💻 Usage
-Web Interface (Streamlit)
-bash
-Copy
-streamlit run streamlit_app.py
-Opens at http://localhost:8501
-Features:
-💬 ChatGPT-like interface
-📚 Sidebar domain selector (AI, Finance, Medical, Law)
-🟢🟡🔴 Color-coded confidence indicators
-⚠️ Out-of-domain warnings
-🗑️ Clear chat history
-📊 Real-time status check
-CLI Interface
-Interactive Mode:
-bash
-Copy
-$ python app.py
+### 3. Run App
 
-============================================================
-👋 Welcome to the Artificial Intelligence Assistant!
+```bash
+uvicorn main:app --reload --host 0.0.0.0 --port 8000
+```
 
-I'm a specialized AI assistant focused exclusively on Artificial Intelligence.
+* API: [http://localhost:8000](http://localhost:8000)
+* Docs: [http://localhost:8000/docs](http://localhost:8000/docs)
+* Frontend: Open `frontend/index.html`
 
-Type `help` to see example questions and commands.
+---
 
-How can I help you today?
-============================================================
+## 💻 Usage
 
-You: What is machine learning?
+### Login
 
-🤖 Assistant:
-Machine learning is a subset of artificial intelligence that enables
-systems to learn and improve from experience without being explicitly
-programmed...
+* Email + Password
+* Google OAuth
+* Google OTP (passwordless)
 
-You: What's the weather today?
+### Chat
 
-🤖 Assistant:
-⚠️ I am a domain-specific assistant and can only answer questions
-related to Artificial Intelligence...
-Single Query Mode:
-bash
-Copy
-$ python app.py --single "Explain neural networks"
+* Ask domain-specific questions
+* Context preserved
+* Switch domains dynamically
 
-📝 Query: Explain neural networks
+---
 
-🤖 Response:
-Neural networks are computing systems inspired by biological neural
-networks that constitute animal brains...
+## 🔧 Domain Configuration
 
-📊 Validation:
-   Valid: ✅
-   Method: keyword
-   Confidence: 0.95
-Available Commands:
-Table
-Copy
-Command	Description
-help	Show domain info and example questions
-clear	Clear conversation history
-domain	Show current domain information
-history	Show conversation history
-status	Show chatbot status
-quit / exit	End conversation
-Command Line Options:
-bash
-Copy
-# List all available domains
-python app.py --list-domains
+### Predefined Domains
 
-# Check API connectivity
-python app.py --check
+| Key                     | Name     |
+| ----------------------- | -------- |
+| artificial_intelligence | AI       |
+| finance                 | Finance  |
+| medical                 | Medicine |
+| law                     | Law      |
 
-# Use specific domain
-python app.py --domain medical
+### Switching Domain
 
-# Single query
-python app.py --domain law --single "What is contract law?"
-
-# Verbose logging
-python app.py --verbose
-🔧 Domain Configuration
-Predefined Domains
-Table
-Copy
-Domain Key	Name	Keywords
-artificial_intelligence	Artificial Intelligence	80+ terms (ML, DL, NLP, CV, etc.)
-finance	Finance	stocks, bonds, trading, investment, etc.
-medical	Medicine	disease, diagnosis, treatment, anatomy, etc.
-law	Law	legal, contract, litigation, IP, etc.
-Switching Domains
-In Streamlit:
-Use the sidebar dropdown to instantly switch domains.
-In CLI:
-Python
-Copy
+```python
 from core.chatbot import Chatbot
 
-# Initialize with specific domain
 chatbot = Chatbot(domain_name="finance")
-
-# Or switch at runtime
 chatbot.switch_domain("medical")
-Creating Custom Domains
-Python
-Copy
-from config.settings import DomainConfig, ChatbotConfig, load_config
+```
 
-# Define custom domain
-my_domain = DomainConfig(
-    name="Blockchain",
-    keywords=(
-        "blockchain", "bitcoin", "ethereum", "crypto",
-        "smart contract", "defi", "nft", "mining",
-        "consensus", "proof of work", "proof of stake"
-    ),
-    description="""
-    Blockchain technology encompasses distributed ledger systems,
-    cryptocurrencies, smart contracts, and decentralized applications.
-    """
-)
+---
 
-# Use custom domain
-config = ChatbotConfig(
-    groq=load_config().groq,
-    domain=my_domain
-)
+## 📚 API Reference
 
-chatbot = Chatbot(config)
-📚 API Reference
-Chatbot Class
-Python
-Copy
-from core.chatbot import Chatbot
+### Auth Endpoints
 
-# Initialize
-chatbot = Chatbot()  # Default AI domain
-chatbot = Chatbot(domain_name="finance")  # Specific domain
+| Endpoint                   | Method |
+| -------------------------- | ------ |
+| /auth/register             | POST   |
+| /auth/login                | POST   |
+| /auth/google/login         | GET    |
+| /auth/google/callback      | GET    |
+| /auth/passwordless/request | POST   |
+| /auth/passwordless/verify  | POST   |
+| /auth/me                   | GET    |
 
-# Simple chat
-response = chatbot.chat("What is deep learning?")
-print(response)
+### OTP Example
 
-# Process with metadata
-result = chatbot.process_query("Explain CNNs")
-print(result["response"])       # The answer
-print(result["is_domain_valid"]) # True/False
-print(result["confidence"])      # 0.0 to 1.0
-print(result["method"])          # "keyword", "semantic", or "hybrid"
+```bash
+curl -X POST http://localhost:8000/auth/passwordless/request \
+-H "Content-Type: application/json" \
+-d '{"email":"user@gmail.com"}'
+```
 
-# Interactive session
-chatbot.start_interactive_session()
+---
 
-# Manage history
-chatbot.clear_history()
-history = chatbot.get_conversation_history()
+## 🧪 Testing
 
-# Switch domains
-chatbot.switch_domain("medical")
-GroqClient Class
-Python
-Copy
-from llm.groq_client import GroqClient
-from config.settings import load_config
+```bash
+pytest
+pytest --cov=core --cov=api
+pytest tests/test_domain_guard.py
+```
 
-config = load_config()
-client = GroqClient(config.groq)
+---
 
-# Generate text
-response = client.generate("Explain AI in one sentence")
+## 🔐 Security
 
-# Chat
-messages = [
-    {"role": "system", "content": "You are an AI expert."},
-    {"role": "user", "content": "What is ML?"}
-]
-response = client.chat(messages)
+| Feature          | Implementation  |
+| ---------------- | --------------- |
+| Password Hashing | bcrypt          |
+| JWT              | HS256, 7 days   |
+| OTP              | 6-digit, 10 min |
+| CORS             | Enabled         |
+| Sanitization     | HTML escaping   |
 
-# Check availability
-if client.is_available():
-    print("API is ready!")
-DomainGuard Class
-Python
-Copy
-from core.domain_guard import DomainGuard
-from config.settings import load_config
+---
 
-config = load_config()
-guard = DomainGuard(config.domain)
+## 🚀 Future Improvements
 
-# Validate query
-result = guard.validate("What is Python?", llm_client)
+* Chat history persistence
+* Multi-session chats
+* User profile page
+* Password reset
+* Admin dashboard
+* Rate limiting (Redis)
+* WebSockets
+* Docker deployment
+* CI/CD (GitHub Actions)
 
-print(result.is_valid)   # True/False
-print(result.confidence) # 0.0 to 1.0
-print(result.reason)     # Explanation
-🧪 Testing
-Run Unit Tests
-bash
-Copy
-# Run all tests
-python -m pytest tests/
+---
 
-# Run with coverage
-python -m pytest tests/ --cov=core --cov=llm --cov=utils
+## 📄 License
 
-# Run specific test file
-python tests/test_domain_guard.py
+MIT License
 
-# Verbose output
-python -m pytest tests/ -v
-Test Coverage
-Table
-Copy
-Module	Coverage
-DomainGuard	✅ Keyword matching, LLM validation, edge cases
-DomainConfig	✅ Multiple domains, custom domains
-Integration	✅ End-to-end query processing
-🔐 Security
-✅ API keys loaded from .env file
-✅ .env is gitignored - never commit secrets
-✅ No hardcoded credentials
-✅ Input sanitization
-✅ Safety settings for LLM responses
-🛠️ Development
-Code Style
-bash
-Copy
-# Format with black
-black .
+---
 
-# Lint with flake8
-flake8 .
+## 🙏 Acknowledgments
 
-# Type check with mypy
-mypy .
-Project Architecture
-Copy
-┌─────────────────────────────────────────────────────────┐
-│                    Interfaces                           │
-│  ┌──────────────┐  ┌──────────────┐                    │
-│  │   Streamlit  │  │     CLI      │                    │
-│  │  (Web UI)    │  │   (app.py)   │                    │
-│  └──────┬───────┘  └──────┬───────┘                    │
-└─────────┼─────────────────┼─────────────────────────────┘
-          │                 │
-┌─────────▼─────────────────▼─────────────────────────────┐
-│                   Chatbot                               │
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────┐ │
-│  │ DomainGuard │  │ PromptEngine│  │  Conversation   │ │
-│  │  (Validate) │  │  (Prompts)  │  │    Memory       │ │
-│  └──────┬──────┘  └─────────────┘  └─────────────────┘ │
-│         │                                               │
-│  ┌──────▼────────────────────────────────────────────┐  │
-│  │              GroqClient                            │  │
-│  │         (Llama 3.3 70B via Groq API)               │  │
-│  └────────────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────┘
-🚀 Future Improvements
-[x] Web Interface - ✅ Streamlit UI implemented
-[ ] Vector Database - RAG for domain knowledge
-[ ] Fine-tuning - Domain-specific model training
-[ ] Multi-language - Support for non-English queries
-[ ] Voice Interface - Speech-to-text integration
-[ ] Analytics - Query logging and insights
-[ ] Caching - Response caching for common queries
-[ ] Rate Limiting - API usage management
-[ ] A/B Testing - Compare different prompts/models
-📄 License
-This project is licensed under the MIT License - see the LICENSE file for details.
-🙏 Acknowledgments
-Groq for ultra-fast inference API
-Meta for Llama 3.3 70B model
-Streamlit for the web interface framework
-Google Generative AI for original Gemini implementation
-📞 Support
-For issues, questions, or contributions:
-Check the Issues page
-Create a new issue with details
-Submit a pull request for improvements
-Happy Chatting! 🤖💬
+* Groq API
+* Meta Llama
+* FastAPI
+* Google OAuth & Gmail

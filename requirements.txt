@@ -1,16 +1,37 @@
 # Domain-Specific AI Chatbot Requirements
 # Python 3.10+ required
 
-# Core Dependencies
-google-genai>=1.0.0
-python-dotenv>=1.0.0
+# ==================== CORE DEPENDENCIES ====================
 
-# Development Dependencies (optional)
-pytest>=7.4.0
-pytest-cov>=4.1.0
-black>=23.0.0
-flake8>=6.0.0
-mypy>=1.5.0
+# LLM APIs
+groq>=0.4.0,
+google-genai>=1.0.0,
 
-# Optional: For web interface
-# streamlit>=1.28.0
+# Configuration & Environment
+python-dotenv>=1.0.0,
+pydantic>=2.0.0,
+
+# Utilities
+colorama>=0.4.6,
+# textwrap3 removed: use Python's built-in textwrap module (no install required)
+
+# ==================== WEB INTERFACE ====================
+
+# Streamlit UI
+streamlit>=1.28.0,
+
+# FastAPI Web Framework
+fastapi>=0.104.0,
+uvicorn[standard]>=0.24.0,
+python-multipart>=0.0.6,
+
+# ==================== TESTING ====================
+
+pytest>=7.4.0,
+pytest-cov>=4.1.0,
+
+# ==================== CODE QUALITY (DEV) ====================
+
+black>=23.0.0,
+flake8>=6.0.0,
+mypy>=1.5.0,

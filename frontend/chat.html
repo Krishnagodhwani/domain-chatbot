@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat - Domain Chatbot</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-gray-100 h-screen flex flex-col">
+    
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <h1 class="text-xl font-bold text-gray-800">🤖 Domain Chatbot</h1>
+                
+                <!-- Domain Selector -->
+                <select id="domainSelect" 
+                    class="border rounded-lg px-3 py-1 text-sm focus:ring-2 focus:ring-blue-500">
+                    <option value="artificial_intelligence">🤖 Artificial Intelligence</option>
+                    <option value="finance">💰 Finance</option>
+                    <option value="medical">🏥 Medical</option>
+                    <option value="law">⚖️ Law</option>
+                </select>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <span id="userEmail" class="text-sm text-gray-600"></span>
+                <!-- Logout Button -->
+                <button onclick="logout()" 
+                    class="text-sm bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                    Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Chat Container -->
+    <main class="flex-1 overflow-hidden max-w-4xl mx-auto w-full px-4 py-4">
+        <div id="chatContainer" class="h-full flex flex-col bg-white rounded-lg shadow">
+            
+            <!-- Messages Area -->
+            <div id="messages" class="flex-1 overflow-y-auto p-4 space-y-4">
+                <!-- Welcome Message -->
+                <div class="text-center text-gray-500 py-8">
+                    <p class="text-lg">👋 Welcome! Ask me anything about the selected domain.</p>
+                    <p class="text-sm mt-2">I'll only answer questions related to the chosen topic.</p>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="border-t p-4 bg-gray-50">
+                <form id="chatForm" class="flex gap-2">
+                    <input type="text" id="messageInput" required
+                        class="flex-1 border rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                        placeholder="Type your question..."
+                        autocomplete="off">
+                    <button type="submit" 
+                        class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition flex items-center gap-2">
+                        <span>Send</span>
+                        <svg id="loadingIcon" class="animate-spin h-4 w-4 hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- Load scripts in correct order -->
+    <script src="js/api.js"></script>
+    <script src="js/chat.js"></script>
+</body>
+</html>
